@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13242e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MEP Code Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f1,#0d1c24);--ink:light-dark(#13242e,#e8f1f4);--mute:light-dark(#506169,#a9bcc4);
+--top:light-dark(#13242e,#08141a);--sea:light-dark(#bfe3ee,#123544);--card:light-dark(#ffffff,#132a35);--line:light-dark(#dde2d6,#25414e);
+--brown:light-dark(#a8551b,#e9a06a);--mag:light-dark(#d6127e,#ff5aac);--magbg:light-dark(#fde7f2,#3a1229);
+--ok:light-dark(#17653a,#7ed69c);--okbg:light-dark(#e3f4e8,#123222);--wa:light-dark(#8a4a00,#f3b866);--wabg:light-dark(#fff1dc,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;margin:0}
+a{color:var(--mag)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.pri{background:var(--mag);border-color:var(--mag);color:#fff;font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+select,input[type=text],input[type=url],textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+header{background:var(--top);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.bar{max-width:1180px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:20px;font-weight:800;color:#fff;text-decoration:none}
+.logo svg{flex:none}
+nav{display:flex;gap:4px}
+nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;text-decoration:none;color:#c9dbe2;font-weight:600}
+nav a[aria-current=page]{background:rgb(255 255 255/.12);color:#fff}
+nav svg{width:20px;height:20px;flex:none}
+main{max-width:1180px;margin:auto;padding:16px 16px 40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.hero{background:var(--sea);border-radius:16px;padding:22px 20px 20px}
+.hero h2{font-size:clamp(28px,5vw,42px);font-weight:800;max-width:18ch}
+.hero p{color:var(--mute);margin:8px 0 14px;max-width:60ch}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ask textarea{min-height:56px;resize:vertical;font-size:17px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:36px;font-size:14px;border-radius:999px;background:transparent;border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+.legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.legend div{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.wa{background:var(--wabg);color:var(--wa)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+aside .card:first-child{margin-top:0}
+aside h3{font-size:17px;margin-bottom:6px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.status{padding:14px 2px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--mag);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.res{display:block;width:100%;text-align:left;padding:14px 16px;margin:8px 0;height:auto;font-weight:400}
+.res .ref{font-weight:800;color:var(--brown)}
+.res .tag{display:inline-block;font-size:13px;font-weight:800;color:var(--mag);margin-left:8px}
+.res .ttl{display:block;font-weight:600;margin-top:2px}
+.res .snip{display:block;color:var(--mute);font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.answer{border-left:6px solid var(--ok)}
+.kcard{border-left:6px solid var(--wa)}
+.answer h3,.kcard h3{font-size:20px;margin:8px 0 6px}
+.kref{font-weight:800;color:var(--brown);margin-top:8px}
+.nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.num{background:var(--magbg);border-radius:10px;padding:8px 12px;font-size:15px}
+.num b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.lowc{background:var(--wabg);color:var(--wa);border-radius:10px;padding:8px 12px;font-weight:600;margin-top:10px}
+.sec h2{font-size:clamp(26px,5vw,36px);font-weight:800;margin:6px 0 4px}
+.sec .code{color:var(--brown);font-weight:800}
+.item{margin-top:20px}
+.item>h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:6px}
+blockquote{margin:0;padding:12px 16px;border-left:4px solid var(--ok);background:var(--card);border-radius:0 10px 10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+blockquote.clip{max-height:260px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+mark{background:var(--magbg);color:inherit;padding:0 2px}
+.pagebox{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:80vh}
+.pagebox canvas{display:block;width:100%;cursor:zoom-in}
+.pagebox.zoom canvas{width:200%;cursor:zoom-out}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rel{display:block;width:100%;text-align:left;height:auto;padding:10px 14px;margin:6px 0;font-weight:400}
+.rel b{color:var(--brown)}
+ul.plain{padding-left:18px;margin:6px 0}
+.actions{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--mag);width:0}
+.lib li{list-style:none;padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lib ul{padding:0;margin:0}
+.lib .grow{flex:1 1 220px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.page-h{font-size:30px;font-weight:800;margin:8px 0}
+.proj h3{font-size:20px;margin:20px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.proj h3 span{margin-right:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(480px,92vw);width:100%}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw}
+.warn{border-left:6px solid var(--brown)}
+.btnlink{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--mag);color:#fff;font-weight:800;text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .bar .installBtn{display:none}
+  .filters,.grid2,.legend{grid-template-columns:minmax(0,1fr)}
+  .ask{grid-template-columns:minmax(0,1fr)}
+  main{padding:12px 12px 96px}
+  .hero{padding:18px 14px;border-radius:14px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:var(--top);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:6;justify-content:space-around}
+  nav a{flex-direction:column;gap:2px;font-size:12px;min-height:52px;padding:4px 10px;flex:1;justify-content:center}
+  .actions{bottom:64px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#ask" aria-label="MEP Code Finder home">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#bfe3ee"/><path d="M9 21V11l4 6 4-6v10" fill="none" stroke="#13242e" stroke-width="2.4" stroke-linejoin="round"/><circle cx="22.5" cy="19.5" r="3" fill="none" stroke="#d6127e" stroke-width="2.4"/><path d="M24.6 21.6l2.4 2.4" stroke="#d6127e" stroke-width="2.4" stroke-linecap="round"/></svg>
+    MEP Code Finder</a>
+  <button class="installBtn" type="button" hidden style="background:transparent;color:#fff;border-color:rgb(255 255 255/.4)">Install app</button>
+  <nav>
+    <a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Ask</a>
+    <a href="#codes" data-v="codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg>My codes</a>
+    <a href="#saved" data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+    <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</a>
+  </nav>
+</div></header>
+
+<main>
+<section id="v-ask">
+ <div class="layout">
+  <div>
+   <div class="hero">
+    <h2>Find the code section, fast</h2>
+    <p>Ask a plumbing, mechanical, fire or electrical question in plain English.</p>
+    <form id="askForm" class="ask">
+      <textarea id="q" rows="2" placeholder="e.g. minimum slope for a 4 inch drain pipe" aria-label="Your question"></textarea>
+      <button class="pri" id="go" type="submit">Find section</button>
+    </form>
+    <div class="filters">
+      <select id="fCode" aria-label="Filter by code"><option value="">All my codes</option></select>
+      <select id="fDisc" aria-label="Filter by discipline">
+        <option value="">All disciplines</option><option>Plumbing</option><option>Mechanical</option><option>Fire</option><option>Electrical</option>
+      </select>
+    </div>
+    <div class="chips" id="examples"></div>
+    <div class="legend">
+      <div><span class="badge ok">Verified</span><br>Quoted from a code PDF you uploaded, with the exact wording and the page.</div>
+      <div><span class="badge wa">Check before use</span><br>Claude's answer from its own knowledge, with a link to the official free viewer.</div>
+    </div>
+   </div>
+   <div id="empty" class="card warn" hidden></div>
+   <div id="askStatus" class="status" hidden></div>
+   <div id="answer"></div>
+   <div id="kbox"></div>
+   <div id="results"></div>
+  </div>
+  <aside>
+   <div class="card" id="libCard"></div>
+   <div class="card">
+    <h3>How answers stay exact</h3>
+    <ul class="plain small">
+      <li>Section numbers and wording marked <b>Verified</b> come only from your own PDFs. The app never makes them up.</li>
+      <li>Answers marked <b>Check before use</b> show Claude's confidence. Open the free viewer to confirm before you rely on one.</li>
+      <li>Summaries are always written in plain words, never copied code text.</li>
+    </ul>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<section id="v-result" hidden></section>
+
+<section id="v-codes" hidden>
+  <h2 class="page-h">My codes</h2>
+  <p class="muted">Upload code PDFs you own to get verified answers with exact wording and page pictures. Each one stays on this device and is never sent anywhere.</p>
+  <form id="upForm" class="card">
+    <label for="upFile">Code PDF</label>
+    <input type="file" id="upFile" accept="application/pdf,.pdf">
+    <div class="grid2">
+      <div><label for="upCode">Code</label><select id="upCode"></select></div>
+      <div><label for="upEd">Edition</label><input type="text" id="upEd" placeholder="e.g. 2021" inputmode="numeric"></div>
+    </div>
+    <div id="otherBox" hidden class="grid2">
+      <div><label for="upName">Code name</label><input type="text" id="upName" placeholder="e.g. ASHRAE 62.1"></div>
+      <div><label for="upDisc">Discipline</label><select id="upDisc"><option>Plumbing</option><option>Mechanical</option><option>Fire</option><option>Electrical</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="upStyle">Section numbering</label>
+        <select id="upStyle"><option value="auto">Detect it for me</option><option value="icc">Like 704.1 (ICC, NEC, SBC)</option><option value="nfpa">Like 8.6.2.2.1 (NFPA)</option></select></div>
+      <div><label for="upView">Free online viewer link</label><input type="url" id="upView" placeholder="https://"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="pri" id="upGo" type="submit">Read and index PDF</button>
+      <span id="upMsg" class="small muted"></span>
+    </div>
+    <div class="prog" id="upProg" hidden><i></i></div>
+  </form>
+  <div class="card lib"><h3 style="font-size:20px">Your library</h3><ul id="lib"></ul>
+    <p id="libEmpty" class="muted">No codes yet. Upload your first PDF above, or try the demo.</p>
+    <button id="demoBtn" type="button">Add the demo codes (made-up text)</button>
+  </div>
+  <p class="small muted" id="storeNote"></p>
+</section>
+
+<section id="v-settings" hidden>
+  <h2 class="page-h">Settings</h2>
+  <div class="card">
+    <h3 style="font-size:20px">Your Claude API key</h3>
+    <p class="small muted" style="margin:6px 0 0">Claude's answers and summaries use your own Anthropic API key, billed to your Anthropic account by use. The key is saved only in this browser on this device, and requests go straight from your device to Anthropic.</p>
+    <form id="keyForm" style="margin-top:8px">
+      <label for="key">Paste a new key</label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)">
+      <div class="row" style="margin-top:10px"><button class="pri" type="submit">Save key</button><button type="button" id="keyTest" hidden>Test key</button><button type="button" id="keyDel" hidden>Remove key</button></div>
+    </form>
+    <p class="small" id="keyState" style="margin:10px 0 0"></p>
+    <p class="small muted" style="margin:6px 0 0">You can create a key in the Anthropic Console at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>.</p>
+  </div>
+  <div class="card">
+    <label for="model" style="margin-top:0">Claude model</label>
+    <select id="model"></select>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="web" style="width:22px;height:22px"> Let Claude search the web to confirm section numbers</label>
+    <p class="small muted" style="margin:4px 0 0">Web search makes answers slower and costs a little more per question, but it helps catch wrong section numbers.</p>
+    <label for="edPref">Editions you work to</label>
+    <input type="text" id="edPref" placeholder="e.g. SBC 2018, IPC 2021, NFPA 13 2022">
+    <p class="small muted" style="margin:6px 0 0">Claude uses these editions when you don't name one.</p>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Install</h3>
+    <p class="small muted" style="margin:6px 0 10px">Add MEP Code Finder to your home screen or desktop. Your codes keep working offline; Claude's answers need the internet.</p>
+    <button class="installBtn" type="button" hidden>Install app</button>
+  </div>
+</section>
+
+<section id="v-saved" hidden>
+  <h2 class="page-h">Saved references</h2>
+  <p class="muted">Grouped by project. Export a project to PDF for a submittal or a design note.</p>
+  <div id="savedList"></div>
+</section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+<script type="module" src="ai.js"></script>
+</body>
+</html>

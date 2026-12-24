@@ -1,0 +1,16 @@
+{
+  "name": "MEP Code Finder",
+  "short_name": "MEP Codes",
+  "description": "Find the plumbing, mechanical, fire or electrical code section that answers your question.",
+  "start_url": "./#ask",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f1",
+  "theme_color": "#13242e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
