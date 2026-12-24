@@ -1,0 +1,39 @@
+# Builds an unsigned Android APK (Trusted Web Activity) of the live site with Bubblewrap.
+# The APK is signed afterwards with a key that is kept out of this repository.
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/build-apk.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Generate Android project with Bubblewrap
+        run: |
+          mkdir -p /tmp/gen && cp android/generate.js /tmp/gen/ && cd /tmp/gen
+          npm init -y >/dev/null && npm install @bubblewrap/core@1.28.1
+          node generate.js "$GITHUB_WORKSPACE/android/twa-manifest.json" "$RUNNER_TEMP/twa"
+      - name: Build unsigned release APK
+        working-directory: ${{ runner.temp }}/twa
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          ls -l app/build/outputs/apk/release/
+      - name: Collect output
+        run: |
+          mkdir -p out
+          cp "$RUNNER_TEMP/twa/app/build/outputs/apk/release/app-release-unsigned.apk" out/
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cp "$BT/lib/apksigner.jar" out/
+          sha256sum out/* | tee out/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mep-code-finder-unsigned
+          path: out/

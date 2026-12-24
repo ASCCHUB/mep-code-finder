@@ -1,0 +1,52 @@
+{
+  "packageId": "io.github.ascchub.mepcodefinder",
+  "host": "ascchub.github.io",
+  "name": "MEP Code Finder",
+  "launcherName": "MEP Codes",
+  "display": "standalone",
+  "themeColor": "#13242E",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#F4F6F1",
+  "enableNotifications": false,
+  "startUrl": "/mep-code-finder/",
+  "iconUrl": "https://ascchub.github.io/mep-code-finder/icons/icon-512.png",
+  "maskableIconUrl": "https://ascchub.github.io/mep-code-finder/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./mep-code-finder.keystore",
+    "alias": "mepcodefinder"
+  },
+  "appVersionName": "1",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ascchub.github.io/mep-code-finder/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ascchub.github.io/mep-code-finder/",
+  "minSdkVersion": 24,
+  "orientation": "any",
+  "fingerprints": [
+    {
+      "name": "release",
+      "value": "05:E6:93:0C:D0:11:66:43:47:FF:48:50:59:92:12:1E:06:75:B8:3E:2E:E1:A1:9D:99:2F:8D:5F:89:F0:AD:F9"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1"
+}
